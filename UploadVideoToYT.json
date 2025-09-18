@@ -1,0 +1,405 @@
+{
+  "name": "UploadVideoToYT",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs",
+          "mode": "list",
+          "cachedResultName": "VideoS8serie",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1096720973,
+          "mode": "list",
+          "cachedResultName": "Serie9",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs/edit#gid=1096720973"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Thumbnail",
+              "lookupValue": "false"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        464
+      ],
+      "id": "cda95ac5-3795-40a0-88ce-86ed13e63d5f",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8BOsgLCD2DBtFrOh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.Title }}.mp4",
+        "limit": 1,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        464
+      ],
+      "id": "1d6e6b4f-8291-445c-9964-923308aa9efe",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sBet9J8171qbcumC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Get row(s) in sheet').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "28",
+        "binaryProperty": "=dataVideo",
+        "options": {
+          "embeddable": true,
+          "notifySubscribers": false,
+          "privacyStatus": "private"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        816,
+        464
+      ],
+      "id": "6dd7e51c-b4ac-4118-afa4-402240034648",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "e90D5ubJN9kVwe7T",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "dataVideo"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        592,
+        464
+      ],
+      "id": "8bbefa08-a63b-4067-abed-8114a3fd2bcb",
+      "name": "Download file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sBet9J8171qbcumC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs",
+          "mode": "list",
+          "cachedResultName": "VideoS8serie",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1096720973,
+          "mode": "list",
+          "cachedResultName": "Serie9",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjkoCnufBgJrUVjh730g3pAN2wjveJj7mZq6jW3Svjs/edit#gid=1096720973"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "youtube-link": "=",
+            "Uploaded": "true",
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}",
+            "youtube-id": "={{ $json.uploadId }}",
+            "drive-video-link": "=https://drive.google.com/uc?id={{ $('Download file2').item.json.id }}&export=download"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keep",
+              "displayName": "Keep",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invideo-link",
+              "displayName": "invideo-link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Downloaded",
+              "displayName": "Downloaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Thumbnail",
+              "displayName": "Thumbnail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "youtube-id",
+              "displayName": "youtube-id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "youtube-link",
+              "displayName": "youtube-link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive-video-link",
+              "displayName": "drive-video-link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive-thmbnail-link",
+              "displayName": "drive-thmbnail-link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scheduled-date",
+              "displayName": "scheduled-date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Uploaded",
+              "displayName": "Uploaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        464
+      ],
+      "id": "aa959bf8-95ef-4c84-9eb2-50a06e27168b",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8BOsgLCD2DBtFrOh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        464
+      ],
+      "id": "5b64800c-bc1e-4af3-9ef4-89427cad16c6",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a video": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file2": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dfc49dd3-85a4-4653-a620-96e2d446a44c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "63bd82ae8e163391f1d54944c738b7f8fe4a746b440c68e049d0812c24f0840e"
+  },
+  "id": "J3DJdk8AMlOjxmKi",
+  "tags": []
+}
